@@ -78,24 +78,19 @@ class GroupByString extends StringFilter {
       return;
     }
 
-    if ($this->operator == 'word') {
-      $placeholder = $this->placeholder() . '[]';
-      $this->query->addHavingExpression($this->options['group'], "$field IN ($placeholder)", [
-        $placeholder => $haystack,
-      ]);
-    }
-    else {
-      $snippet = [];
-      $args = [];
+    $snippet = [];
+    $args = [];
 
-      foreach ($haystack as $word) {
-        $placeholder = $this->placeholder();
-        $snippet[] = "$field LIKE $placeholder";
-        $args[$placeholder] = '%' . Database::getConnection()->escapeLike($word) . '%';
-      }
-
-      $this->query->addHavingExpression($this->options['group'], implode(') AND (', $snippet), $args);
+    foreach ($haystack as $word) {
+      $placeholder = $this->placeholder();
+      $snippet[] = "$field LIKE $placeholder";
+      $args[$placeholder] = '%' . Database::getConnection()->escapeLike($word) . '%';
     }
+
+    // "Contains any word" matches if one word matches, "Contains all words"
+    // if every word does.
+    $glue = $this->operator == 'word' ? ') OR (' : ') AND (';
+    $this->query->addHavingExpression($this->options['group'], implode($glue, $snippet), $args);
   }
 
   /**
