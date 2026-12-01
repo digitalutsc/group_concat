@@ -86,12 +86,15 @@ class GroupByString extends StringFilter {
     }
     else {
       $snippet = [];
+      $args = [];
 
       foreach ($haystack as $word) {
-        $snippet[] = "$field LIKE '%" . Database::getConnection()->escapeLike($word) . "%'";
+        $placeholder = $this->placeholder();
+        $snippet[] = "$field LIKE $placeholder";
+        $args[$placeholder] = '%' . Database::getConnection()->escapeLike($word) . '%';
       }
 
-      $this->query->addHavingExpression($this->options['group'], implode(') AND (', $snippet));
+      $this->query->addHavingExpression($this->options['group'], implode(') AND (', $snippet), $args);
     }
   }
 
