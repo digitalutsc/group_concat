@@ -183,6 +183,19 @@ class GroupByString extends StringFilter {
   }
 
   /**
+   * Filters by a negated regular expression.
+   *
+   * @param string $field
+   *   The expression pointing to the queries field, for example "foo.bar".
+   */
+  protected function opNotRegex($field) {
+    $placeholder = $this->placeholder();
+    $this->query->addHavingExpression($this->options['group'], "$field NOT REGEXP $placeholder", [
+      $placeholder => $this->value,
+    ]);
+  }
+
+  /**
    * {@inheritdoc}
    */
   protected function opEmpty($field) {
